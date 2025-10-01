@@ -3,25 +3,25 @@ import ".."
 
 Column {
     id: login_label
-    
+
     property color selectColor: "#ffff8b"
     property real eHeight: 0
     property real eWidth: 0
 
-    signal enter()
-    signal up()
-    signal down()
-    signal iconOutFinished()
-    signal iconInFinished()
-    signal iconShakeStarted()
-    signal iconShakeFinished()
+    signal enter
+    signal up
+    signal down
+    signal iconOutFinished
+    signal iconInFinished
+    signal iconShakeStarted
+    signal iconShakeFinished
 
     function startOutAnimation() {
-	icon_shake.start()
+        icon_shake.start();
     }
 
     function startInAnimation() {
-	icon_in.start();
+        icon_in.start();
     }
 
     function selectAnimation() {
@@ -31,7 +31,7 @@ Column {
     function deselectAnimation() {
         y_bob.stop();
     }
-    
+
     ShakeAnimation on anchors.topMargin {
         id: y_bob
         length: 200
@@ -42,7 +42,7 @@ Column {
         id: icon_in
         running: false
 
-	onFinished: login_label.iconInFinished()
+        onFinished: login_label.iconInFinished()
         PauseAnimation {
             duration: 100
         }
@@ -57,10 +57,10 @@ Column {
         id: icon_out
         running: false
 
-	onFinished: {
-	    login_label.iconOutFinished();
-	}
-	
+        onFinished: {
+            login_label.iconOutFinished();
+        }
+
         NumberAnimation {
             duration: 200
             from: login_label.eWidth * 0.1
@@ -81,16 +81,16 @@ Column {
             running: false
             property int length: 400
 
-	    onStarted: {
-		icon_bob.start();
-		login_label.iconShakeStarted();
-	    }
+            onStarted: {
+                icon_bob.start();
+                login_label.iconShakeStarted();
+            }
 
-	    onFinished: {
-		icon_out.start();
-		login_label.iconShakeFinished();
-	    }
-	    
+            onFinished: {
+                icon_out.start();
+                login_label.iconShakeFinished();
+            }
+
             RotationAnimation {
                 from: 10
                 to: -7
@@ -162,20 +162,28 @@ Column {
         if (event.isAutoRepeat)
             return;
         switch (event.key) {
-        case Qt.Key_Return: case Qt.Key_Enter: case Qt.Key_C:
-        case Qt.Key_Right: case Qt.Key_D: case Qt.Key_L:
-	    enter()
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+        case Qt.Key_C:
+        case Qt.Key_Right:
+        case Qt.Key_D:
+        case Qt.Key_L:
+            enter();
             break;
-        case Qt.Key_Up: case Qt.Key_W: case Qt.Key_K:
-	    up()
+        case Qt.Key_Up:
+        case Qt.Key_W:
+        case Qt.Key_K:
+            up();
             break;
-        case Qt.Key_Down: case Qt.Key_S: case Qt.Key_J:
-	    login_label.down()
+        case Qt.Key_Down:
+        case Qt.Key_S:
+        case Qt.Key_J:
+            login_label.down();
             break;
         }
     }
 
     MouseArea {
-	onPressed: login_label.enter()
+        onPressed: login_label.enter()
     }
 }

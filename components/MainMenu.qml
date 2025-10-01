@@ -8,18 +8,18 @@ Column {
 
     property Item selitem: login_button
     property bool animating: false
-    
+
     signal playSound(sound: string)
-    signal enterLoginMenu()
-    signal enterLoginMenuFinished()
-    signal enterMainMenu()
+    signal enterLoginMenu
+    signal enterLoginMenuFinished
+    signal enterMainMenu
 
     Component.onCompleted: {
-	login_button.focus = true
+        login_button.focus = true;
     }
-    
+
     LoginLabel {
-	/*transform: Scale {
+        /*transform: Scale {
 	    xScale: root.eScale
             yScale: xScale
 	}
@@ -30,27 +30,26 @@ Column {
             topMargin: eHeight * 0.15
 	    }*/
 
-	id: login_button
-	eHeight: eHeight
-	eWidth: eWidth
-	
+        id: login_button
+        eHeight: eHeight
+        eWidth: eWidth
 
-	onUp: root.changeFocus(sleep_button)
+        onUp: root.changeFocus(sleep_button)
         onDown: root.changeFocus(shutdown_button)
-	onEnter: root.enterLoginMenu()
-	
-	onIconOutFinished: {
-	    root.playSound("whooshIn")
-	    root.enterLoginMenuFinished()
-	}
-	onIconInFinished: {
-	    root.playSound("whooshOut")
-	    root.enterMainMenu()
-	}
-	
-	onIconShakeStarted: {
-	    vbox_out.start();
-	}
+        onEnter: root.enterLoginMenu()
+
+        onIconOutFinished: {
+            root.playSound("whooshIn");
+            root.enterLoginMenuFinished();
+        }
+        onIconInFinished: {
+            root.playSound("whooshOut");
+            root.enterMainMenu();
+        }
+
+        onIconShakeStarted: {
+            vbox_out.start();
+        }
     }
 
     Column {
@@ -100,9 +99,9 @@ Column {
 
             onEnter: {
                 if (!sddm.canPowerOff) {
-		    root.playSound("invalid")
+                    root.playSound("invalid");
                 } else {
-		    root.playSound("select")
+                    root.playSound("select");
                     sddm.powerOff();
                 }
             }
@@ -117,9 +116,9 @@ Column {
 
             onEnter: {
                 if (!sddm.canReboot) {
-		    root.playSound("invalid")
+                    root.playSound("invalid");
                 } else {
-		    root.playSound("select")
+                    root.playSound("select");
                     sddm.reboot();
                 }
             }
@@ -134,9 +133,9 @@ Column {
 
             onEnter: {
                 if (!sddm.canSuspend) {
-		    root.playSound("invalid")
+                    root.playSound("invalid");
                 } else {
-		    root.playSound("select")
+                    root.playSound("select");
                     sddm.suspend();
                 }
             }
@@ -153,9 +152,8 @@ Column {
         }
     }
 
-    
     function changeFocus(item) {
-	root.playSound("move")
+        root.playSound("move");
         selitem.deselectAnimation();
         item.selectAnimation();
         item.focus = true;
@@ -163,12 +161,12 @@ Column {
     }
 
     function startOutAnimation() {
-	login_button.startOutAnimation()
+        login_button.startOutAnimation();
     }
 
     function startInAnimation() {
-	vbox_in.start()
-	login_button.startInAnimation()
-	login_button.focus = true
+        vbox_in.start();
+        login_button.startInAnimation();
+        login_button.focus = true;
     }
 }

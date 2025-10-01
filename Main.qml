@@ -4,10 +4,8 @@ import "components"
 
 Item {
     id: root
-    property Item selcard
     width: screenModel.geometry.width
     height: screenModel.geometry.height
-    property int card: 0
 
     property real ratio: height / width
     property real eWidth: {
@@ -23,16 +21,7 @@ Item {
         wind.play();
         bgm.play();
         main_menu.focus = true;
-
-        // set the lastUser
-        for (var i = 0; i < userModel.count; i++) {
-            if (users.itemAt(i).username == userModel.lastUser) {
-                card = i;
-                break;
-            }
-        }
     }
-
 
     FontLoader {
         source: "assets/celeste.otf"
@@ -102,88 +91,85 @@ Item {
         source: "assets/sfx/success.wav"
     }
 
-
     MainMenu {
-	id: main_menu
-	transform: Scale {
-	    xScale: eScale
-	    yScale: xScale
-	}
-	anchors {
-	    top: background_video.top
-	    left: background_video.left
-	    leftMargin: eWidth * 0.1
-	    topMargin: eHeight * 0.15
-	}
+        id: main_menu
+        transform: Scale {
+            xScale: eScale
+            yScale: xScale
+        }
+        anchors {
+            top: background_video.top
+            left: background_video.left
+            leftMargin: eWidth * 0.1
+            topMargin: eHeight * 0.15
+        }
 
-	onPlaySound: (sound) => {
-	    switch (sound) {
-	    case "move":
-		move.play()
-		break
-	    case "whooshIn":
-		whooshIn.play()
-		break
-	    case "invalid":
-		invalid.stop()
-		invalid.play()
-		break
-	    case "select":
-		select.play()
-		break
-	    }
-	}
-	onEnterLoginMenu: show_login()
-	onEnterLoginMenuFinished: {
+        onPlaySound: sound => {
+            switch (sound) {
+            case "move":
+                move.play();
+                break;
+            case "whooshIn":
+                whooshIn.play();
+                break;
+            case "invalid":
+                invalid.stop();
+                invalid.play();
+                break;
+            case "select":
+                select.play();
+                break;
+            }
+        }
+        onEnterLoginMenu: show_login()
+        onEnterLoginMenuFinished: {
             root.animating = false; // TODO: move to login_menu finished animating in
-	    login_menu.enter()
-	}
-	onEnterMainMenu: {
-	    root.animating = false;
-	}
+            login_menu.enter();
+        }
+        onEnterMainMenu: {
+            root.animating = false;
+        }
     }
 
     LoginMenu {
-	id: login_menu
+        id: login_menu
 
-	anchors.centerIn: background_video
+        anchors.centerIn: background_video
 
-	onExit: {
-	    root.exit_login()
-	}
+        onExit: {
+            root.exit_login();
+        }
     }
 
     property bool animating: false
     function show_login() {
         if (root.animating)
             return;
-	animating = true;
+        animating = true;
         login.stop();
         login.play();
-	main_menu.focus = false
+        main_menu.focus = false;
         main_menu.startOutAnimation();
     }
 
     function exit_login() {
         if (root.animating)
             return;
-	animating = true;
+        animating = true;
         back.play();
-	main_menu.startInAnimation();
+        main_menu.startInAnimation();
     }
-
 
     // deprecated in newer versions
     Connections {
         target: sddm
         function onLoginSucceeded() {
             success.play();
-	    //login_menu.exit()
+        //login_menu.exit()
         }
         function onLoginFailed() {
         }
     }
-
 
     // to hide the mouse
     /*
@@ -193,4 +179,3 @@ Item {
         cursorShape: Qt.BlankCursor
     }*/
 }
-

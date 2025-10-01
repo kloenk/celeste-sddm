@@ -8,15 +8,18 @@ SequentialAnimation {
     running: false
 
     NumberAnimation {
-        from: value; to: value+shake
+        from: value
+        to: value + shake
         duration: length * 0.15
     }
     NumberAnimation {
-        from: value+shake; to: value-shake
+        from: value + shake
+        to: value - shake
         duration: length * 0.5
     }
     NumberAnimation {
-        from: value-shake; to: value
+        from: value - shake
+        to: value
         duration: length * 0.35
     }
 }
