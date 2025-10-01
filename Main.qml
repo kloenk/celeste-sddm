@@ -4,7 +4,6 @@ import "components"
 
 Item {
     id: root
-    property Item selitem: login_button
     property Item selcard
     width: screenModel.geometry.width
     height: screenModel.geometry.height
@@ -23,7 +22,7 @@ Item {
         background.play();
         wind.play();
         bgm.play();
-        login_button.focus = true;
+        main_menu.focus = true;
 
         // set the lastUser
         for (var i = 0; i < userModel.count; i++) {
@@ -34,23 +33,7 @@ Item {
         }
     }
 
-    function changeFocus(item) {
-        move.play();
-        selitem.deselectAnimation();
-        item.selectAnimation();
-        item.focus = true;
-        selitem = item;
-    }
 
-    Timer {
-        id: timer
-        repeat: true
-        interval: 100
-        running: true
-        onTriggered: {
-            root.selitem.selectColor = String(root.selitem.selectColor) == "#ffff8b" ? "#9aff84" : "#ffff8b";
-        }
-    }
     FontLoader {
         source: "assets/celeste.otf"
     }
@@ -119,361 +102,88 @@ Item {
         source: "assets/sfx/success.wav"
     }
 
-    Column {
-        id: login_button
-        transform: Scale {
-            xScale: eScale
-            yScale: xScale
-        }
-        anchors {
-            top: background_video.top
-            left: background_video.left
-            leftMargin: eWidth * 0.1
-            topMargin: eHeight * 0.15
-        }
-        spacing: eHeight * 0.01
-        property color selectColor: "#ffff8b"
 
-        function selectAnimation() {
-            y_bob.value = anchors.topMargin;
-            y_bob.start();
-        }
-        function deselectAnimation() {
-            y_bob.stop();
-        }
-        ShakeAnimation on anchors.topMargin {
-            id: y_bob
-            length: 200
-            shake: eHeight * 0.01
-        }
+    MainMenu {
+	id: main_menu
+	transform: Scale {
+	    xScale: eScale
+	    yScale: xScale
+	}
+	anchors {
+	    top: background_video.top
+	    left: background_video.left
+	    leftMargin: eWidth * 0.1
+	    topMargin: eHeight * 0.15
+	}
 
-        SequentialAnimation on anchors.leftMargin {
-            id: icon_in
-            running: false
-            PauseAnimation {
-                duration: 100
-            }
-            NumberAnimation {
-                duration: 200
-                from: -width
-                to: eWidth * 0.1
-                easing.type: Easing.OutQuad
-            }
-        }
-        SequentialAnimation on anchors.leftMargin {
-            id: icon_out
-            running: false
-            NumberAnimation {
-                duration: 200
-                from: eWidth * 0.1
-                to: -width
-                easing.type: Easing.InQuad
-            }
-            PauseAnimation {
-                duration: 100
-            }
-        }
-
-        Image {
-            id: login_icon
-            source: "assets/mountain.png"
-            // create the fucking impossible animation
-            SequentialAnimation on rotation {
-                id: icon_shake
-                running: false
-                property int length: 400
-                RotationAnimation {
-                    from: 10
-                    to: -7
-                    duration: icon_shake.length * 0.4
-                    easing.type: Easing.InOutQuad
-                }
-                RotationAnimation {
-                    from: -7
-                    to: 4.5
-                    duration: icon_shake.length * 0.25
-                    easing.type: Easing.InOutQuad
-                }
-                RotationAnimation {
-                    from: 4.5
-                    to: -2
-                    duration: icon_shake.length * 0.25
-                    easing.type: Easing.InOutQuad
-                }
-                RotationAnimation {
-                    from: -2
-                    to: 0
-                    duration: icon_shake.length * 0.1
-                    easing.type: Easing.InOutQuad
-                }
-                PauseAnimation {
-                    duration: 100
-                }
-            }
-
-            SequentialAnimation on y {
-                id: icon_bob
-                running: false
-                property int length: 400
-                property real value: 0
-                property real amp: -40
-                NumberAnimation {
-                    from: icon_bob.value + icon_bob.amp
-                    to: icon_bob.value
-                    duration: icon_bob.length * 0.5
-                    easing.type: Easing.InQuad
-                }
-                NumberAnimation {
-                    from: icon_bob.value
-                    to: icon_bob.amp * 0.4 + icon_bob.value
-                    duration: icon_bob.length * 0.30
-                    easing.type: Easing.OutQuad
-                }
-                NumberAnimation {
-                    from: icon_bob.value + icon_bob.amp * 0.4
-                    to: icon_bob.value
-                    duration: icon_bob.length * 0.20
-                }
-            }
-        }
-
-        Text {
-            text: "LOGIN"
-            color: parent.focus ? parent.selectColor : "white"
-            font {
-                pointSize: 48
-                family: "Renogare"
-            }
-            style: Text.Outline
-            styleColor: "black"
-            anchors.horizontalCenter: login_icon.horizontalCenter
-        }
-
-        Keys.onPressed: event => {
-            if (event.isAutoRepeat)
-                return;
-            switch (event.key) {
-            case Qt.Key_Return:
-            case Qt.Key_Enter:
-            case Qt.Key_C:
-            case Qt.Key_Right:
-            case Qt.Key_D:
-            case Qt.Key_L:
-                show_login();
-                break;
-            case Qt.Key_Up:
-            case Qt.Key_W:
-            case Qt.Key_K:
-                root.changeFocus(sleep_button);
-                break;
-            case Qt.Key_Down:
-            case Qt.Key_S:
-            case Qt.Key_J:
-                root.changeFocus(shutdown_button);
-                break;
-            }
-        }
+	onPlaySound: (sound) => {
+	    switch (sound) {
+	    case "move":
+		move.play()
+		break
+	    case "whooshIn":
+		whooshIn.play()
+		break
+	    case "invalid":
+		invalid.stop()
+		invalid.play()
+		break
+	    case "select":
+		select.play()
+		break
+	    }
+	}
+	onEnterLoginMenu: show_login()
+	onEnterLoginMenuFinished: {
+            root.animating = false; // TODO: move to login_menu finished animating in
+	    login_menu.enter()
+	}
+	onEnterMainMenu: {
+	    root.animating = false;
+	}
     }
 
-    Column {
-        id: intro_vbox
-        transform: Scale {
-            xScale: eScale
-            yScale: xScale
-        }
-        anchors {
-            top: background_video.top
-            left: background_video.left
-            leftMargin: eWidth * 0.095
-            topMargin: eHeight * 0.46
-        }
-        spacing: eHeight * 0.025
+    LoginMenu {
+	id: login_menu
 
-        SequentialAnimation on anchors.leftMargin {
-            id: vbox_in
-            running: false
-            property real from
-            property real to
-            PauseAnimation {
-                duration: 100
-            }
-            NumberAnimation {
-                duration: 200
-                from: -width
-                to: eWidth * 0.095
-                easing.type: Easing.OutQuad
-            }
-        }
-        NumberAnimation on anchors.leftMargin {
-            id: vbox_out
-            running: false
-            from: eWidth * 0.095
-            to: -width
-            duration: 200
-            easing.type: Easing.InQuad
-        }
+	anchors.centerIn: background_video
 
-        IconLabel {
-            id: shutdown_button
-            text: "Shutdown"
-            onUp: changeFocus(login_button)
-            onDown: changeFocus(reboot_button)
-            image: "../assets/shutdown.png"
-
-            onEnter: {
-                if (!sddm.canPowerOff) {
-                    invalid.stop();
-                    invalid.play();
-                } else {
-                    select.play();
-                    sddm.powerOff();
-                }
-            }
-        }
-
-        IconLabel {
-            id: reboot_button
-            text: "Reboot"
-            onUp: changeFocus(shutdown_button)
-            onDown: changeFocus(sleep_button)
-            image: "../assets/reboot.png"
-
-            onEnter: {
-                if (!sddm.canReboot) {
-                    invalid.stop();
-                    invalid.play();
-                } else {
-                    select.play();
-                    sddm.reboot();
-                }
-            }
-        }
-
-        IconLabel {
-            id: sleep_button
-            text: "Sleep"
-            onUp: changeFocus(reboot_button)
-            onDown: changeFocus(login_button)
-            image: "../assets/sleep.png"
-
-            onEnter: {
-                if (!sddm.canSuspend) {
-                    invalid.stop();
-                    invalid.play();
-                } else {
-                    select.play();
-                    sddm.suspend();
-                }
-            }
-        }
-    }
-
-    Repeater {
-        id: users
-        model: userModel
-        delegate: Card {
-            scale: eScale
-            username: model.name
-            icon: model.icon
-            anchors.verticalCenter: parent.verticalCenter
-            // i need to hide this for now
-            x: -width
-            onPrev: card_prev()
-            onNext: card_next()
-            onExit: exit_login()
-            onHide: selcard.x = -selcard.width
-
-            onLogin: {
-                background.stop();
-                sddm.login(username, password, sessionModel.lastIndex);
-            }
-        }
+	onExit: {
+	    root.exit_login()
+	}
     }
 
     property bool animating: false
     function show_login() {
-        if (animating)
+        if (root.animating)
             return;
+	animating = true;
         login.stop();
         login.play();
-        animating = true;
-        icon_shake.start();
+	main_menu.focus = false
+        main_menu.startOutAnimation();
     }
 
+    function exit_login() {
+        if (root.animating)
+            return;
+	animating = true;
+        back.play();
+	main_menu.startInAnimation();
+    }
+
+
     // deprecated in newer versions
-    Connections {
-        target: icon_shake
-        function onStarted() {
-            icon_bob.start();
-            vbox_out.start();
-        }
-        function onFinished() {
-            icon_out.start();
-        }
-    }
-    Connections {
-        target: icon_out
-        function onFinished() {
-            whooshIn.play();
-            selcard = users.itemAt(card);
-            selcard.right_in();
-            selcard.focus = true;
-            animating = false;
-        }
-    }
     Connections {
         target: sddm
         function onLoginSucceeded() {
             success.play();
+	    //login_menu.exit()
         }
         function onLoginFailed() {
-            selcard.lock = false;
-            selcard.deselect();
         }
     }
 
-    function cards_animating() {
-        for (var i = 0; i < userModel.count; i++) {
-            if (users.itemAt(i).animating)
-                return true;
-        }
-        return false;
-    }
-
-    function exit_login() {
-        if (animating)
-            return;
-        if (cards_animating())
-            return;
-        whooshOut.play();
-        back.play();
-        selcard.right_out();
-        vbox_in.start();
-        icon_in.start();
-        selcard.x = -selcard.width;
-        selitem.focus = true;
-    }
-
-    function card_next() {
-        if (userModel.count < 2)
-            return;
-        if (++card >= userModel.count)
-            card = 0;
-        selcard.left_out();
-        selcard = users.itemAt(card);
-        selcard.right_in();
-        selcard.focus = true;
-    }
-    function card_prev() {
-        if (userModel.count < 2)
-            return;
-        if (--card < 0)
-            card = userModel.count - 1;
-        selcard.right_out();
-        selcard = users.itemAt(card);
-        selcard.left_in();
-        selcard.focus = true;
-    }
 
     // to hide the mouse
     /*
