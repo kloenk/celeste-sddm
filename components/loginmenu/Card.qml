@@ -100,6 +100,8 @@ Item {
             return;
         if (root.selected && key.key == Qt.Key_Backspace)
             ticket_image.deleteChar();
+	if (root.selected && (key.modifiers & Qt.ControlModifier) && key.key == Qt.Key_Backspace)
+	    ticket_image.password = "";
         if (key.isAutoRepeat)
             return;
 
@@ -108,6 +110,7 @@ Item {
             if (key.key >= 0x20 && key.key < 0x7c) {
                 ticket_image.addChar(key.text);
             }
+
             switch (key.key) {
             case Qt.Key_Escape:
                 root.runDeselect();

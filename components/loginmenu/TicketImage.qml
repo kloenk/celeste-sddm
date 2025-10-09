@@ -6,6 +6,7 @@ Item {
     property bool hasUser: false
     property bool lock: false
     property string password: ""
+    property bool loginFailed: false
     readonly property url atlasFileSelect: "../../assets/FileSelect0.data.png"
 
     width: 780
@@ -61,6 +62,27 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
+
+	Text {
+            id: result_field
+            color: "#5c3e52"
+            font {
+                pointSize: 16
+                family: "Renogare"
+            }
+            anchors {
+		horizontalCenter: parent.horizontalCenter
+		top: parent.top
+		topMargin: root.height * 0.2
+	    }
+            fontSizeMode: Text.HorizontalFit
+            text: "Login Failed"
+	    visible: root.loginFailed
+
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+
 
         AnimatedImage {
             id: run_animation
@@ -155,6 +177,7 @@ Item {
 
     function loginFailed() {
         root.lock = false;
-    // TODO: show some hint
+	root.loginFailed = true;
+	password = "";
     }
 }
